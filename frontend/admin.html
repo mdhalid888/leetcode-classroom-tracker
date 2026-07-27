@@ -26,8 +26,8 @@
         <div id="alertContainer"></div>
 
         <div class="row g-4">
-            <!-- Left Cards -->
-            <div class="col-lg-8 animate-fade-in" style="animation-delay: 0.1s;">
+            <!-- Roster & Management Cards -->
+            <div class="col-lg-12 animate-fade-in" style="animation-delay: 0.1s;">
                 <!-- Download Classroom Reports Card -->
                 <div class="card-glass p-4 mb-4">
                     <h3 class="fs-4 mb-3"><i class="bi bi-download text-info me-2"></i>Download Classroom Reports</h3>
@@ -160,43 +160,6 @@
                 </div>
             </div>
 
-            <!-- Status & Sync Panel (Right) -->
-            <div class="col-lg-4">
-                <div class="card-glass p-4 h-100 d-flex flex-column justify-content-between">
-                    <div>
-                        <h3 class="fs-5 mb-4"><i class="bi bi-database-fill-gear text-easy me-2"></i>Sync Status</h3>
-                        
-                        <div class="d-flex justify-content-between mb-3 border-bottom border-secondary border-opacity-10 pb-2">
-                            <span class="text-secondary-custom">Active Students</span>
-                            <span id="activeStudentsCount" class="fw-bold">-</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-3 border-bottom border-secondary border-opacity-10 pb-2">
-                            <span class="text-secondary-custom">Last Updated</span>
-                            <span class="fw-semibold text-easy fs-7" id="lastRunText">-</span>
-                        </div>
-                        
-                        <!-- Progress Indicator for Background Sync -->
-                        <div id="progressSection" class="mt-4 d-none">
-                            <div class="d-flex justify-content-between mb-2">
-                                <span class="fs-7 text-secondary-custom" id="progressStudent">Syncing Student Name...</span>
-                                <span class="fs-7 fw-bold font-monospace text-easy" id="progressPercent">0%</span>
-                            </div>
-                            <div class="progress rounded-pill mb-3" style="height: 10px;">
-                                <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated bg-easy" role="progressbar" style="width: 0%"></div>
-                            </div>
-                            <div class="fs-8 text-secondary-custom text-center">
-                                <i class="bi bi-info-circle me-1"></i> Running in background. Do not refresh.
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mt-4">
-                        <button id="triggerUpdateBtn" class="btn btn-warning text-dark fw-bold rounded-pill w-100 py-3">
-                            <i class="bi bi-arrow-repeat me-1"></i> Update All Profiles
-                        </button>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -213,17 +176,10 @@
             const adminToken = sessionStorage.getItem("admin_token");
             if (!adminToken) return; // Redirect handled by navbar.js
             
-            const activeStudentsCount = document.getElementById("activeStudentsCount");
-            const lastRunText = document.getElementById("lastRunText");
             const filesContainer = document.getElementById("detectedFilesContainer");
             const scanSyncBtn = document.getElementById("scanSyncBtn");
             const uploadForm = document.getElementById("uploadForm");
             const uploadBtn = document.getElementById("uploadBtn");
-            const triggerUpdateBtn = document.getElementById("triggerUpdateBtn");
-            const progressSection = document.getElementById("progressSection");
-            const progressStudent = document.getElementById("progressStudent");
-            const progressPercent = document.getElementById("progressPercent");
-            const progressBar = document.getElementById("progressBar");
             
             const reportDept = document.getElementById("reportDeptSelect");
             const reportYear = document.getElementById("reportYearSelect");
@@ -267,8 +223,6 @@
                     const data = await response.json();
                     
                     if (response.ok && data.status === "success") {
-                        activeStudentsCount.textContent = data.active_students;
-                        lastRunText.textContent = data.last_updated;
                         
                         // Render Excel files
                         filesContainer.innerHTML = "";
@@ -405,71 +359,7 @@
                 }
             });
             
-            // Trigger Updates
-            triggerUpdateBtn.addEventListener("click", async () => {
-                triggerUpdateBtn.disabled = true;
-                progressSection.classList.remove("d-none");
-                
-                try {
-                    const response = await fetch(`${API_BASE_URL}/api/admin/trigger-update`, {
-                        method: "POST",
-                        headers: {
-                            "X-Admin-Auth": adminToken
-                        }
-                    });
-                    const data = await response.json();
-                    
-                    if (response.ok && data.status === "success") {
-                        startPolling();
-                    } else {
-                        showToast(data.message || "Failed to trigger updates.", "error");
-                        triggerUpdateBtn.disabled = false;
-                        progressSection.classList.add("d-none");
-                    }
-                } catch (err) {
-                    showToast("Error triggering updates.", "error");
-                    triggerUpdateBtn.disabled = false;
-                    progressSection.classList.add("d-none");
-                }
-            });
-            
-            function startPolling() {
-                if (pollInterval) clearInterval(pollInterval);
-                
-                triggerUpdateBtn.disabled = true;
-                progressSection.classList.remove("d-none");
-                
-                pollInterval = setInterval(async () => {
-                    try {
-                        const response = await fetch(`${API_BASE_URL}/api/admin/update-status`, {
-                            headers: {
-                                "X-Admin-Auth": adminToken
-                            }
-                        });
-                        const data = await response.json();
-                        
-                        if (response.ok && data.status === "success") {
-                            const status = data.update_status;
-                            if (status.in_progress) {
-                                const pct = status.total > 0 ? Math.round((status.processed / status.total) * 100) : 0;
-                                progressStudent.textContent = `Syncing: ${status.current_student || 'Initializing...'}`;
-                                progressPercent.textContent = `${pct}% (${status.processed}/${status.total})`;
-                                progressBar.style.width = `${pct}%`;
-                            } else {
-                                clearInterval(pollInterval);
-                                triggerUpdateBtn.disabled = false;
-                                progressSection.classList.add("d-none");
-                                progressBar.style.width = "0%";
-                                
-                                showToast("LeetCode profile updates completed successfully.", "success");
-                                loadAdminData();
-                            }
-                        }
-                    } catch (err) {
-                        console.error("Status polling error:", err);
-                    }
-                }, 1500);
-            }
+
             
             // Daily Task Form Submission
             const dailyTaskForm = document.getElementById("dailyTaskForm");

@@ -1731,6 +1731,12 @@ def api_admin_upload_file():
         from seed_db import seed_classmates
         try:
             seed_classmates(replace=replace_db)
+            
+            # Instantly trigger background updates for all students
+            from scheduler import run_update_task
+            import threading
+            threading.Thread(target=run_update_task, args=(app,)).start()
+            
             return jsonify({'status': 'success', 'message': f"File '{filename}' uploaded and database successfully synchronized."})
         except Exception as e:
             return jsonify({'status': 'error', 'message': f"Error parsing uploaded Excel roster: {e}"}), 500
@@ -1782,6 +1788,12 @@ def api_admin_scan_uploads():
     try:
         from seed_db import seed_classmates
         seed_classmates()
+        
+        # Instantly trigger background updates for all students
+        from scheduler import run_update_task
+        import threading
+        threading.Thread(target=run_update_task, args=(app,)).start()
+        
         return jsonify({'status': 'success', 'message': "Roster scanner executed. All active classes successfully synchronized."})
     except Exception as e:
         return jsonify({'status': 'error', 'message': f"Roster scanner failed: {e}"}), 500
