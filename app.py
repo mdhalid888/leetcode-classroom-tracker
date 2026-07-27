@@ -1730,14 +1730,18 @@ def api_admin_upload_file():
         
         from seed_db import seed_classmates
         try:
-            seed_classmates(replace=replace_db)
+            modified_ids = seed_classmates(replace=replace_db)
             
-            # Instantly trigger background updates for all students
-            from scheduler import run_update_task
+            # Fast parallel update for newly added/updated students right now
+            from scheduler import update_students_parallel, run_update_task
+            if modified_ids:
+                update_students_parallel(modified_ids, app, max_workers=10)
+                
+            # Also kick off background update task
             import threading
             threading.Thread(target=run_update_task, args=(app,)).start()
             
-            return jsonify({'status': 'success', 'message': f"File '{filename}' uploaded and database successfully synchronized."})
+            return jsonify({'status': 'success', 'message': f"File '{filename}' uploaded successfully! {len(modified_ids or [])} student profiles synchronized and live on the leaderboard."})
         except Exception as e:
             return jsonify({'status': 'error', 'message': f"Error parsing uploaded Excel roster: {e}"}), 500
             
@@ -1787,14 +1791,16 @@ def api_admin_scan_uploads():
         
     try:
         from seed_db import seed_classmates
-        seed_classmates()
+        modified_ids = seed_classmates()
         
-        # Instantly trigger background updates for all students
-        from scheduler import run_update_task
+        from scheduler import update_students_parallel, run_update_task
+        if modified_ids:
+            update_students_parallel(modified_ids, app, max_workers=10)
+            
         import threading
         threading.Thread(target=run_update_task, args=(app,)).start()
         
-        return jsonify({'status': 'success', 'message': "Roster scanner executed. All active classes successfully synchronized."})
+        return jsonify({'status': 'success', 'message': f"Roster scanner executed. {len(modified_ids or [])} active student profiles synchronized."})
     except Exception as e:
         return jsonify({'status': 'error', 'message': f"Roster scanner failed: {e}"}), 500
 

@@ -18,12 +18,41 @@ YEAR_MAP = {
 }
 
 def parse_registration_number(reg_no):
-    reg_str = str(reg_no).strip()
-    if len(reg_str) < 12:
+    reg_str = str(reg_no).strip().upper()
+    if not reg_str or reg_str == 'NAN':
         return "Unknown", 0
-    join_year_code = reg_str[4:6]
-    dept_code = reg_str[6:9]
-    return DEPT_MAP.get(dept_code, "Unknown"), YEAR_MAP.get(join_year_code, 0)
+        
+    dept = "Unknown"
+    year = 0
+    
+    # 1. Standard 12-digit numeric check (e.g. 737623205101)
+    if len(reg_str) >= 9 and reg_str.isdigit():
+        join_year_code = reg_str[4:6]
+        dept_code = reg_str[6:9]
+        dept = DEPT_MAP.get(dept_code, "Unknown")
+        year = YEAR_MAP.get(join_year_code, 0)
+        if dept != "Unknown" or year != 0:
+            return dept, year
+            
+    # 2. Year detection (e.g. 23, 24, 25)
+    for y_code, y_num in YEAR_MAP.items():
+        if y_code in reg_str:
+            year = y_num
+            break
+            
+    # 3. Department detection
+    if 'IT' in reg_str:
+        dept = 'IT'
+    elif 'CCE' in reg_str:
+        dept = 'CCE'
+    elif 'AIML' in reg_str or 'AI' in reg_str or 'ML' in reg_str:
+        dept = 'AI ML'
+    elif 'CYBER' in reg_str or 'CYS' in reg_str or 'CY' in reg_str:
+        dept = 'CYBER'
+    elif 'CSE' in reg_str or 'CS' in reg_str:
+        dept = 'CSE'
+        
+    return dept, year
 
 class Student(db.Model):
     __tablename__ = 'students'

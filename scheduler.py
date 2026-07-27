@@ -272,6 +272,24 @@ def update_single_student(student_id, app):
             db.session.commit()
             return True
 
+def update_students_parallel(student_ids, app, max_workers=10):
+    """
+    Synchronously updates a list of student IDs in parallel using ThreadPoolExecutor.
+    Ideal for fast post-upload initialization.
+    """
+    if not student_ids:
+        return
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    print(f"Fast-syncing LeetCode data for {len(student_ids)} students using {max_workers} threads...")
+    
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = {executor.submit(update_single_student, s_id, app): s_id for s_id in student_ids}
+        for future in as_completed(futures):
+            try:
+                future.result()
+            except Exception as e:
+                print(f"Error in fast parallel update for student {futures[future]}: {e}")
+
 def run_update_task(app):
     """
     Background worker function that updates all active students concurrently.
