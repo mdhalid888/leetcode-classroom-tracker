@@ -353,7 +353,8 @@
                         showToast(data.message || "Upload failed.", "error");
                     }
                 } catch (err) {
-                    showToast("Error uploading file.", "error");
+                    console.error("Upload error:", err);
+                    showToast(err.message ? `Upload error: ${err.message}` : "Error uploading file.", "error");
                 } finally {
                     uploadBtn.disabled = false;
                 }

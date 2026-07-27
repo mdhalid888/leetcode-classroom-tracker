@@ -1732,16 +1732,19 @@ def api_admin_upload_file():
         try:
             modified_ids = seed_classmates(replace=replace_db)
             
-            # Fast parallel update for newly added/updated students right now
-            from scheduler import update_students_parallel, run_update_task
+            # Non-blocking fast background thread for profile sync (avoids HTTP timeouts)
             if modified_ids:
-                update_students_parallel(modified_ids, app, max_workers=10)
-                
-            # Also kick off background update task
-            import threading
-            threading.Thread(target=run_update_task, args=(app,)).start()
+                def async_profile_sync(ids):
+                    from scheduler import update_students_parallel
+                    try:
+                        update_students_parallel(ids, app, max_workers=10)
+                    except Exception as ex:
+                        print(f"Background upload profile sync error: {ex}")
+                        
+                import threading
+                threading.Thread(target=async_profile_sync, args=(modified_ids,), daemon=True).start()
             
-            return jsonify({'status': 'success', 'message': f"File '{filename}' uploaded successfully! {len(modified_ids or [])} student profiles synchronized and live on the leaderboard."})
+            return jsonify({'status': 'success', 'message': f"File '{filename}' uploaded successfully! {len(modified_ids or [])} students saved to database and profiles are syncing."})
         except Exception as e:
             return jsonify({'status': 'error', 'message': f"Error parsing uploaded Excel roster: {e}"}), 500
             
@@ -1793,14 +1796,18 @@ def api_admin_scan_uploads():
         from seed_db import seed_classmates
         modified_ids = seed_classmates()
         
-        from scheduler import update_students_parallel, run_update_task
         if modified_ids:
-            update_students_parallel(modified_ids, app, max_workers=10)
+            def async_scan_sync(ids):
+                from scheduler import update_students_parallel
+                try:
+                    update_students_parallel(ids, app, max_workers=10)
+                except Exception as ex:
+                    print(f"Background scan profile sync error: {ex}")
+                    
+            import threading
+            threading.Thread(target=async_scan_sync, args=(modified_ids,), daemon=True).start()
             
-        import threading
-        threading.Thread(target=run_update_task, args=(app,)).start()
-        
-        return jsonify({'status': 'success', 'message': f"Roster scanner executed. {len(modified_ids or [])} active student profiles synchronized."})
+        return jsonify({'status': 'success', 'message': f"Roster scanner executed. {len(modified_ids or [])} active student profiles parsed."})
     except Exception as e:
         return jsonify({'status': 'error', 'message': f"Roster scanner failed: {e}"}), 500
 
