@@ -1709,7 +1709,7 @@ def api_admin_upload_file():
     if file.filename == '':
         return jsonify({'status': 'error', 'message': 'No file selected.'}), 400
         
-    if file and file.filename.endswith('.xlsx'):
+    if file and file.filename.lower().endswith(('.xlsx', '.xls', '.csv')):
         replace_db = request.form.get('replace', 'false') == 'true'
         from werkzeug.utils import secure_filename
         filename = secure_filename(file.filename)
@@ -1719,7 +1719,7 @@ def api_admin_upload_file():
         if replace_db:
             # Clear all existing files in the uploads folder
             for f in os.listdir(upload_dir):
-                if f.endswith('.xlsx'):
+                if f.lower().endswith(('.xlsx', '.xls', '.csv')):
                     try:
                         os.remove(os.path.join(upload_dir, f))
                     except:
@@ -1748,7 +1748,7 @@ def api_admin_upload_file():
         except Exception as e:
             return jsonify({'status': 'error', 'message': f"Error parsing uploaded Excel roster: {e}"}), 500
             
-    return jsonify({'status': 'error', 'message': 'Unsupported file format. Only Excel (.xlsx) files are supported.'}), 400
+    return jsonify({'status': 'error', 'message': 'Unsupported file format. Only Excel (.xlsx, .xls) and CSV (.csv) files are supported.'}), 400
 
 @app.route('/api/admin/delete-file/<filename>', methods=['POST'])
 def api_admin_delete_file(filename):

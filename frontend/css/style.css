@@ -566,3 +566,100 @@ h1, h2, h3, h4, h5, h6 {
     border-color: rgba(0, 0, 0, 0.1) !important;
 }
 
+/* 10x Better Ultra Footer Styling */
+.footer-ultra {
+    background: #0f172a !important;
+    position: relative;
+    color: #94a3b8;
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+}
+
+.footer-top-accent {
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(90deg, #ffa116, #00b8a3, #ef4743, #3b82f6);
+    background-size: 300% 100%;
+    animation: gradientShift 6s ease infinite;
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+.footer-logo-icon {
+    width: 36px;
+    height: 36px;
+    background: rgba(255, 161, 22, 0.15);
+    border: 1px solid rgba(255, 161, 22, 0.3);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffa116;
+    font-size: 1.2rem;
+}
+
+.footer-link {
+    color: #94a3b8 !important;
+    text-decoration: none !important;
+    transition: all 0.25s ease;
+    display: inline-flex;
+    align-items: center;
+}
+
+.footer-link:hover {
+    color: #00b8a3 !important;
+    transform: translateX(4px);
+}
+
+.pulse-indicator {
+    width: 8px;
+    height: 8px;
+    background-color: #00b8a3;
+    border-radius: 50%;
+    display: inline-block;
+    box-shadow: 0 0 0 0 rgba(0, 184, 163, 0.7);
+    animation: pulseGlow 2s infinite;
+}
+
+@keyframes pulseGlow {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(0, 184, 163, 0.7);
+    }
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 8px rgba(0, 184, 163, 0);
+    }
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(0, 184, 163, 0);
+    }
+}
+
+.footer-credit-card {
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+}
+
+.developer-pill {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #f8fafc;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    transition: all 0.2s ease;
+}
+
+.developer-pill:hover {
+    background: rgba(0, 184, 163, 0.2);
+    border-color: rgba(0, 184, 163, 0.4);
+    color: #00b8a3;
+}
+

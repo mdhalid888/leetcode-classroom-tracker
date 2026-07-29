@@ -153,14 +153,71 @@ document.addEventListener("DOMContentLoaded", () => {
     const footerContainer = document.getElementById("footer-container");
     if (footerContainer) {
         footerContainer.innerHTML = `
-            <footer class="footer mt-auto py-4 border-top border-secondary border-opacity-10 bg-dark-custom">
-                <div class="container d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <span class="text-secondary-custom fs-7">
-                        &copy; 2026 LeetCode Classroom Tracker. All Rights Reserved. Permanent Light Theme Mode enabled.
-                    </span>
-                    <span class="text-secondary-custom fs-7">
-                        Developed by Mohamed Halid P, Shai Prathap R (IT-23 Batch)
-                    </span>
+            <footer class="footer-ultra mt-5">
+                <div class="footer-top-accent"></div>
+                <div class="container py-4">
+                    <div class="row g-4 justify-content-between align-items-center">
+                        <!-- Brand & Tagline -->
+                        <div class="col-lg-4 col-md-6">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="footer-logo-icon me-2">
+                                    <i class="bi bi-code-square"></i>
+                                </div>
+                                <span class="fs-5 fw-bold text-white">LeetCode Classroom Tracker</span>
+                            </div>
+                            <p class="text-secondary-custom fs-7 mb-2">
+                                Automated competitive analytics & real-time problem tracking platform empowering IT students to achieve algorithmic excellence.
+                            </p>
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="pulse-indicator"></span>
+                                <span class="fs-8 fw-semibold text-success">Live Analytics Operational</span>
+                            </div>
+                        </div>
+
+                        <!-- Navigation Links -->
+                        <div class="col-lg-3 col-md-6">
+                            <h6 class="text-white fw-bold fs-7 text-uppercase mb-3">Quick Navigation</h6>
+                            <ul class="list-unstyled mb-0 d-flex flex-column gap-2 fs-7">
+                                <li><a href="index.html" class="footer-link"><i class="bi bi-speedometer2 text-warning me-2"></i>Dashboard</a></li>
+                                <li><a href="leaderboard.html" class="footer-link"><i class="bi bi-trophy text-easy me-2"></i>Leaderboard</a></li>
+                                <li><a href="attendance.html" class="footer-link"><i class="bi bi-calendar-check text-info me-2"></i>Attendance Grid</a></li>
+                                <li><a href="compare.html" class="footer-link"><i class="bi bi-arrow-left-right text-primary me-2"></i>Compare Solvers</a></li>
+                            </ul>
+                        </div>
+
+                        <!-- Credits & Batch Info -->
+                        <div class="col-lg-4 col-md-12">
+                            <div class="footer-credit-card p-3 rounded-4">
+                                <div class="d-flex align-items-center justify-content-between mb-2">
+                                    <span class="badge bg-warning bg-opacity-20 text-warning border border-warning border-opacity-30 rounded-pill px-3 py-1 fs-8 fw-bold">
+                                        <i class="bi bi-award-fill me-1"></i> IT-23 Batch Project
+                                    </span>
+                                    <span class="fs-8 text-secondary-custom font-monospace">v2.4 Production</span>
+                                </div>
+                                <div class="fs-7 text-light fw-medium mb-2">
+                                    <i class="bi bi-code-slash text-easy me-1"></i> Developed by:
+                                </div>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="developer-pill"><i class="bi bi-person-fill me-1"></i>Mohamed Halid P</span>
+                                    <span class="developer-pill"><i class="bi bi-person-fill me-1"></i>Shai Prathap R</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="border-secondary border-opacity-25 my-3">
+
+                    <!-- Bottom Copyright -->
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2 fs-7 text-secondary-custom">
+                        <div>
+                            &copy; 2026 <strong>LeetCode Classroom Tracker</strong>. All rights reserved.
+                        </div>
+                        <div class="d-flex align-items-center gap-1">
+                            <span>Built with</span>
+                            <i class="bi bi-heart-fill text-danger fs-8"></i>
+                            <span>for Competitive Programmers</span>
+                        </div>
+                    </div>
                 </div>
             </footer>
         `;
