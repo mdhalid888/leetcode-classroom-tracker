@@ -189,8 +189,8 @@ document.addEventListener("DOMContentLoaded", () => {
                         <div class="col-lg-4 col-md-12">
                             <div class="footer-credit-card p-3 rounded-4">
                                 <div class="d-flex align-items-center justify-content-between mb-2">
-                                    <span class="badge bg-warning bg-opacity-20 text-warning border border-warning border-opacity-30 rounded-pill px-3 py-1 fs-8 fw-bold">
-                                        <i class="bi bi-award-fill me-1"></i> IT-23 Batch Project
+                                    <span class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-1 fs-8 shadow-sm">
+                                        <i class="bi bi-award-fill me-1"></i> IT-23 Batch
                                     </span>
                                     <span class="fs-8 text-secondary-custom font-monospace">v2.4 Production</span>
                                 </div>
