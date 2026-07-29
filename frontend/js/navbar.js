@@ -158,7 +158,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="container py-4">
                     <div class="row g-4 justify-content-between align-items-center">
                         <!-- Brand & Tagline -->
-                        <div class="col-lg-4 col-md-6">
+                        <div class="col-lg-6 col-md-6">
                             <div class="d-flex align-items-center mb-2">
                                 <div class="footer-logo-icon me-2">
                                     <i class="bi bi-code-square"></i>
@@ -174,19 +174,8 @@ document.addEventListener("DOMContentLoaded", () => {
                             </div>
                         </div>
 
-                        <!-- Navigation Links -->
-                        <div class="col-lg-3 col-md-6">
-                            <h6 class="text-white fw-bold fs-7 text-uppercase mb-3">Quick Navigation</h6>
-                            <ul class="list-unstyled mb-0 d-flex flex-column gap-2 fs-7">
-                                <li><a href="index.html" class="footer-link"><i class="bi bi-speedometer2 text-warning me-2"></i>Dashboard</a></li>
-                                <li><a href="leaderboard.html" class="footer-link"><i class="bi bi-trophy text-easy me-2"></i>Leaderboard</a></li>
-                                <li><a href="attendance.html" class="footer-link"><i class="bi bi-calendar-check text-info me-2"></i>Attendance Grid</a></li>
-                                <li><a href="compare.html" class="footer-link"><i class="bi bi-arrow-left-right text-primary me-2"></i>Compare Solvers</a></li>
-                            </ul>
-                        </div>
-
                         <!-- Credits & Batch Info -->
-                        <div class="col-lg-4 col-md-12">
+                        <div class="col-lg-5 col-md-6">
                             <div class="footer-credit-card p-3 rounded-4">
                                 <div class="d-flex align-items-center justify-content-between mb-2">
                                     <span class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-1 fs-8 shadow-sm">
