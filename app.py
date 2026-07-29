@@ -1573,22 +1573,29 @@ def api_compare():
 @app.route('/api/attendance', methods=['GET'])
 def api_attendance():
     today = datetime.now(timezone(timedelta(hours=5, minutes=30))).date()
-    month = request.args.get('month', today.month, type=int)
-    year = request.args.get('year', today.year, type=int)
     
+    try:
+        month = int(request.args.get('month')) if request.args.get('month') else today.month
+    except (ValueError, TypeError):
+        month = today.month
+        
+    try:
+        year = int(request.args.get('year')) if request.args.get('year') else today.year
+    except (ValueError, TypeError):
+        year = today.year
+    
+    # Boundary check for month
+    if month < 1 or month > 12:
+        month = today.month
+    if year < 2000 or year > 2100:
+        year = today.year
+        
     num_days = calendar.monthrange(year, month)[1]
     days = list(range(1, num_days + 1))
     month_name = f"{calendar.month_name[month]} {year}"
     
-    default_dept = "IT"
-    default_year = "4"
-    student = get_current_student_from_request()
-    if student:
-        default_dept = student.department
-        default_year = str(student.academic_year)
-        
-    dept = request.args.get('dept', default_dept).strip().upper()
-    acad_year = request.args.get('academic_year', default_year).strip()
+    dept = request.args.get('dept', 'ALL').strip().upper() or 'ALL'
+    acad_year = request.args.get('academic_year', 'ALL').strip() or 'ALL'
     
     query = Student.query.filter_by(is_active=True)
     if dept != 'ALL':
@@ -1601,16 +1608,22 @@ def api_attendance():
             
     students = query.order_by(Student.name).all()
     
+    # Batch fetch all snapshots for queried students in THIS month in 1 single SQL query!
+    student_ids = [s.id for s in students]
+    start_date = date(year, month, 1)
+    end_date = date(year, month, num_days)
+    
+    all_snapshots = DailySnapshot.query.filter(
+        DailySnapshot.student_id.in_(student_ids),
+        DailySnapshot.date >= start_date,
+        DailySnapshot.date <= end_date
+    ).all() if student_ids else []
+    
+    # Fast in-memory map: (student_id, day) -> daily_solves
+    snap_map = {(snap.student_id, snap.date.day): snap.daily_solves for snap in all_snapshots}
+    
     attendance_records = []
     for s in students:
-        snapshots = DailySnapshot.query.filter(
-            DailySnapshot.student_id == s.id,
-            db.extract('year', DailySnapshot.date) == year,
-            db.extract('month', DailySnapshot.date) == month
-        ).all()
-        
-        snap_map = {snap.date.day: snap.daily_solves for snap in snapshots}
-        
         days_solved = []
         total_solves_this_month = 0
         active_days_count = 0
@@ -1626,7 +1639,7 @@ def api_attendance():
                     if d > today.day:
                         is_upcoming = True
                         
-            solves = snap_map.get(d, 0)
+            solves = snap_map.get((s.id, d), 0)
             if solves > 0:
                 days_solved.append('solved')
                 total_solves_this_month += solves
