@@ -104,67 +104,74 @@
                                 View all active classes in database, filter students by department and year, or edit incorrect LeetCode usernames.
                             </p>
                         </div>
-                        <span id="adminStudentCountBadge" class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-30 rounded-pill px-3 py-2 fs-7">
-                            0 Students
-                        </span>
+                        <div class="d-flex align-items-center gap-2">
+                            <button class="btn btn-sm btn-outline-primary rounded-pill px-3 py-1 fw-bold fs-7" type="button" data-bs-toggle="collapse" data-bs-target="#studentRosterCollapse" aria-expanded="true" aria-controls="studentRosterCollapse">
+                                <i class="bi bi-chevron-expand me-1"></i> Collapse / Expand
+                            </button>
+                            <span id="adminStudentCountBadge" class="badge bg-primary text-white fw-bold px-3 py-2 fs-7 shadow-sm">
+                                0 Students
+                            </span>
+                        </div>
                     </div>
 
-                    <!-- Filters & Search Bar -->
-                    <div class="row g-3 mb-4">
-                        <div class="col-md-3">
-                            <label for="adminDeptFilter" class="form-label fw-semibold text-secondary-custom fs-7">Department</label>
-                            <select id="adminDeptFilter" class="form-select form-select-custom rounded-pill px-3 py-2 fs-7">
-                                <option value="ALL">All Departments</option>
-                                <option value="CSE">CSE</option>
-                                <option value="IT">IT</option>
-                                <option value="CCE">CCE</option>
-                                <option value="AI ML">AI ML</option>
-                                <option value="CYBER">CYBER</option>
-                            </select>
-                        </div>
-                        <div class="col-md-3">
-                            <label for="adminYearFilter" class="form-label fw-semibold text-secondary-custom fs-7">Academic Year</label>
-                            <select id="adminYearFilter" class="form-select form-select-custom rounded-pill px-3 py-2 fs-7">
-                                <option value="ALL">All Years</option>
-                                <option value="4">4th Year</option>
-                                <option value="3">3rd Year</option>
-                                <option value="2">2nd Year</option>
-                                <option value="1">1st Year</option>
-                            </select>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="adminSearchInput" class="form-label fw-semibold text-secondary-custom fs-7">Search Student</label>
-                            <div class="input-group">
-                                <span class="input-group-text input-group-text-custom rounded-start-pill border-end-0 ps-3">
-                                    <i class="bi bi-search text-secondary-custom"></i>
-                                </span>
-                                <input type="text" id="adminSearchInput" class="form-control form-control-custom rounded-end-pill px-3 py-2 fs-7" placeholder="Search by name, reg no, or LeetCode username...">
+                    <div class="collapse show" id="studentRosterCollapse">
+                        <!-- Filters & Search Bar -->
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <label for="adminDeptFilter" class="form-label fw-semibold text-secondary-custom fs-7">Department</label>
+                                <select id="adminDeptFilter" class="form-select form-select-custom rounded-pill px-3 py-2 fs-7">
+                                    <option value="ALL">All Departments</option>
+                                    <option value="CSE">CSE</option>
+                                    <option value="IT">IT</option>
+                                    <option value="CCE">CCE</option>
+                                    <option value="AI ML">AI ML</option>
+                                    <option value="CYBER">CYBER</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="adminYearFilter" class="form-label fw-semibold text-secondary-custom fs-7">Academic Year</label>
+                                <select id="adminYearFilter" class="form-select form-select-custom rounded-pill px-3 py-2 fs-7">
+                                    <option value="ALL">All Years</option>
+                                    <option value="4">4th Year</option>
+                                    <option value="3">3rd Year</option>
+                                    <option value="2">2nd Year</option>
+                                    <option value="1">1st Year</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="adminSearchInput" class="form-label fw-semibold text-secondary-custom fs-7">Search Student</label>
+                                <div class="input-group">
+                                    <span class="input-group-text input-group-text-custom rounded-start-pill border-end-0 ps-3">
+                                        <i class="bi bi-search text-secondary-custom"></i>
+                                    </span>
+                                    <input type="text" id="adminSearchInput" class="form-control form-control-custom rounded-end-pill px-3 py-2 fs-7" placeholder="Search by name, reg no, or LeetCode username...">
+                                </div>
                             </div>
                         </div>
-                    </div>
 
-                    <!-- Roster Table Container -->
-                    <div class="table-responsive rounded-3 border border-secondary border-opacity-10">
-                        <table class="table table-hover align-middle mb-0 fs-7">
-                            <thead class="table-dark-custom">
-                                <tr>
-                                    <th scope="col" class="py-3 px-3">#</th>
-                                    <th scope="col" class="py-3">Student Name</th>
-                                    <th scope="col" class="py-3">Reg Number</th>
-                                    <th scope="col" class="py-3">Dept & Year</th>
-                                    <th scope="col" class="py-3">LeetCode Username</th>
-                                    <th scope="col" class="py-3 text-center">Solves</th>
-                                    <th scope="col" class="py-3 text-end px-3">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="adminStudentTableBody">
-                                <tr>
-                                    <td colspan="7" class="text-center py-4 text-secondary-custom">
-                                        <div class="spinner-border spinner-border-sm text-easy me-2"></div> Loading student roster...
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                        <!-- Roster Table Container -->
+                        <div class="table-responsive rounded-3 border border-secondary border-opacity-10 shadow-sm" style="max-height: 420px; overflow-y: auto;">
+                            <table class="table table-hover align-middle mb-0 fs-7">
+                                <thead class="table-dark-custom sticky-top" style="z-index: 10;">
+                                    <tr>
+                                        <th scope="col" class="py-3 px-3">#</th>
+                                        <th scope="col" class="py-3">Student Name</th>
+                                        <th scope="col" class="py-3">Reg Number</th>
+                                        <th scope="col" class="py-3">Dept & Year</th>
+                                        <th scope="col" class="py-3">LeetCode Username</th>
+                                        <th scope="col" class="py-3 text-center">Solves</th>
+                                        <th scope="col" class="py-3 text-end px-3">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminStudentTableBody">
+                                    <tr>
+                                        <td colspan="7" class="text-center py-4 text-secondary-custom">
+                                            <div class="spinner-border spinner-border-sm text-easy me-2"></div> Loading student roster...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
  
@@ -653,8 +660,8 @@
                                 const tr = document.createElement("tr");
                                 tr.innerHTML = `
                                     <td class="px-3 text-secondary-custom font-monospace">${index + 1}</td>
-                                    <td class="fw-bold text-light">${s.name}</td>
-                                    <td class="text-secondary-custom font-monospace fs-7">${s.register_number}</td>
+                                    <td class="fw-bold text-dark fs-7">${s.name}</td>
+                                    <td class="text-dark font-monospace fs-7 fw-semibold">${s.register_number}</td>
                                     <td>
                                         <span class="badge bg-secondary bg-opacity-20 text-info border border-info border-opacity-30 rounded-pill px-2 py-1 fs-8">
                                             ${s.department} - Year ${s.academic_year}

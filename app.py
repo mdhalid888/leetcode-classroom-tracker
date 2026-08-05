@@ -1867,7 +1867,7 @@ def api_admin_get_students():
             (Student.leetcode_username.ilike(search_pattern))
         )
         
-    students = query.order_by(Student.department, Student.academic_year, Student.name).all()
+    students = query.order_by(Student.department, Student.academic_year, Student.register_number.asc(), Student.name).all()
     
     return jsonify({
         'status': 'success',
