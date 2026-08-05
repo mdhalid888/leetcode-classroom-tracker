@@ -1841,6 +1841,102 @@ def api_admin_update_status():
         'update_status': update_status()
     })
 
+@app.route('/api/admin/students', methods=['GET'])
+def api_admin_get_students():
+    if not verify_admin_auth():
+        return jsonify({'status': 'error', 'message': 'Unauthorized admin access.'}), 401
+        
+    dept = request.args.get('dept', 'ALL').strip().upper()
+    year = request.args.get('year', 'ALL').strip()
+    q = request.args.get('q', '').strip()
+    
+    query = Student.query.filter_by(is_active=True)
+    if dept != 'ALL':
+        query = query.filter_by(department=dept)
+    if year != 'ALL':
+        try:
+            query = query.filter_by(academic_year=int(year))
+        except ValueError:
+            pass
+            
+    if q:
+        search_pattern = f"%{q}%"
+        query = query.filter(
+            (Student.name.ilike(search_pattern)) |
+            (Student.register_number.ilike(search_pattern)) |
+            (Student.leetcode_username.ilike(search_pattern))
+        )
+        
+    students = query.order_by(Student.department, Student.academic_year, Student.name).all()
+    
+    return jsonify({
+        'status': 'success',
+        'count': len(students),
+        'students': [s.to_dict() for s in students]
+    })
+
+@app.route('/api/admin/student/update', methods=['POST'])
+def api_admin_update_student():
+    if not verify_admin_auth():
+        return jsonify({'status': 'error', 'message': 'Unauthorized admin access.'}), 401
+        
+    data = request.json or {}
+    student_id = data.get('student_id')
+    if not student_id:
+        return jsonify({'status': 'error', 'message': 'Student ID is required.'}), 400
+        
+    student = Student.query.get(student_id)
+    if not student:
+        return jsonify({'status': 'error', 'message': 'Student not found.'}), 404
+        
+    from seed_db import clean_leetcode_username
+    
+    new_name = str(data.get('name', '')).strip()
+    new_reg = str(data.get('register_number', '')).strip()
+    new_user = clean_leetcode_username(data.get('leetcode_username', ''))
+    new_dept = str(data.get('department', '')).strip().upper()
+    new_year = data.get('academic_year')
+    
+    if new_name:
+        student.name = new_name
+    if new_reg:
+        student.register_number = new_reg
+    if new_user:
+        student.leetcode_username = new_user
+    if new_dept and new_dept != "UNKNOWN":
+        student.department = new_dept
+    if new_year is not None:
+        try:
+            student.academic_year = int(new_year)
+        except ValueError:
+            pass
+            
+    try:
+        db.session.commit()
+        
+        # Trigger immediate background sync for updated LeetCode profile
+        def async_single_sync(sid):
+            from scheduler import update_single_student
+            with app.app_context():
+                try:
+                    st = Student.query.get(sid)
+                    if st:
+                        update_single_student(st)
+                except Exception as ex:
+                    print(f"Error syncing updated student profile: {ex}")
+                    
+        import threading
+        threading.Thread(target=async_single_sync, args=(student.id,), daemon=True).start()
+        
+        return jsonify({
+            'status': 'success',
+            'message': f"Successfully updated student '{student.name}'. Profile sync initiated.",
+            'student': student.to_dict()
+        })
+    except Exception as e:
+        db.session.rollback()
+        return jsonify({'status': 'error', 'message': f"Failed to update student: {e}"}), 500
+
 @app.route('/api/health', methods=['GET'])
 def api_health():
     db_status = "connected"
