@@ -1522,52 +1522,58 @@ def api_student_profile(student_id):
 
 @app.route('/api/compare', methods=['GET'])
 def api_compare():
-    default_dept = 'ALL'
-    default_year = 'ALL'
-    student = get_current_student_from_request()
-    if student:
-        default_dept = student.department
-        default_year = str(student.academic_year)
-        
-    dept = request.args.get('dept', default_dept).strip().upper()
-    year = request.args.get('year', default_year).strip()
+    dept_a = request.args.get('dept_a', request.args.get('dept', 'ALL')).strip().upper()
+    year_a = request.args.get('year_a', request.args.get('year', 'ALL')).strip()
     
-    query = Student.query.filter_by(is_active=True)
-    if dept != 'ALL':
-        query = query.filter_by(department=dept)
-    if year != 'ALL':
-        try:
-            query = query.filter_by(academic_year=int(year))
-        except ValueError:
-            pass
-            
-    all_students = query.order_by(Student.name).all()
+    dept_b = request.args.get('dept_b', request.args.get('dept', 'ALL')).strip().upper()
+    year_b = request.args.get('year_b', request.args.get('year', 'ALL')).strip()
+    
+    def get_filtered_students(d, y):
+        query = Student.query.filter_by(is_active=True)
+        if d != 'ALL':
+            query = query.filter_by(department=d)
+        if y != 'ALL':
+            try:
+                query = query.filter_by(academic_year=int(y))
+            except ValueError:
+                pass
+        return query.order_by(Student.register_number.asc(), Student.name).all()
+
+    students_a = get_filtered_students(dept_a, year_a)
+    students_b = get_filtered_students(dept_b, year_b)
+
     s1_id = request.args.get('s1')
     s2_id = request.args.get('s2')
     
-    s1 = None
-    s2 = None
-    if s1_id and s2_id:
-        s1 = Student.query.get(s1_id)
-        s2 = Student.query.get(s2_id)
+    s1 = Student.query.get(s1_id) if s1_id else None
+    s2 = Student.query.get(s2_id) if s2_id else None
+
+    if s1:
         trigger_quick_update_for_student_if_stale(s1, app)
+        if s1 not in students_a:
+            students_a.append(s1)
+            students_a.sort(key=lambda x: (x.register_number or '', x.name))
+            
+    if s2:
         trigger_quick_update_for_student_if_stale(s2, app)
-        
-    if s1 and s1 not in all_students:
-        all_students.append(s1)
-    if s2 and s2 not in all_students:
-        all_students.append(s2)
-    all_students.sort(key=lambda x: x.name)
-    
-    all_students_dicts = [s.to_dict() for s in all_students]
-    
+        if s2 not in students_b:
+            students_b.append(s2)
+            students_b.sort(key=lambda x: (x.register_number or '', x.name))
+
+    all_students_set = {s for s in (students_a + students_b)}
+    all_students_sorted = sorted(list(all_students_set), key=lambda x: (x.register_number or '', x.name))
+
     return jsonify({
         'status': 'success',
-        'all_students': all_students_dicts,
+        'students_a': [s.to_dict() for s in students_a],
+        'students_b': [s.to_dict() for s in students_b],
+        'all_students': [s.to_dict() for s in all_students_sorted],
         's1': s1.to_dict() if s1 else None,
         's2': s2.to_dict() if s2 else None,
-        'active_dept': dept,
-        'active_year': year
+        'active_dept_a': dept_a,
+        'active_year_a': year_a,
+        'active_dept_b': dept_b,
+        'active_year_b': year_b
     })
 
 @app.route('/api/attendance', methods=['GET'])

@@ -28,55 +28,91 @@
             <p class="text-secondary-custom mb-4">Select any two students from your class to compare LeetCode metrics and solving strengths side-by-side.</p>
             
             <!-- Compare Selection Form -->
-            <form id="compareForm" class="row g-3 align-items-end">
-                <!-- Filters -->
-                <div class="col-md-3">
-                    <label for="deptSelect" class="form-label fw-semibold text-secondary-custom fs-7">Filter Dept</label>
-                    <select id="deptSelect" class="form-select bg-dark text-light border-secondary border-opacity-35 rounded-3 py-2">
-                        <option value="ALL">All Departments</option>
-                        <option value="CSE">CSE</option>
-                        <option value="IT">IT</option>
-                        <option value="CCE">CCE</option>
-                        <option value="AI ML">AI ML</option>
-                        <option value="CYBER">CYBER</option>
-                    </select>
-                </div>
-                <div class="col-md-3">
-                    <label for="yearSelect" class="form-label fw-semibold text-secondary-custom fs-7">Filter Year</label>
-                    <select id="yearSelect" class="form-select bg-dark text-light border-secondary border-opacity-35 rounded-3 py-2">
-                        <option value="ALL">All Years</option>
-                        <option value="4">4th Year</option>
-                        <option value="3">3rd Year</option>
-                        <option value="2">2nd Year</option>
-                    </select>
-                </div>
-                
-                <div class="col-md-6 d-none d-md-block"></div> <!-- Spacer -->
+            <form id="compareForm">
+                <div class="row g-4 align-items-center">
+                    <!-- Student A Column -->
+                    <div class="col-lg-5 col-md-6">
+                        <div class="p-3 bg-dark bg-opacity-10 rounded-3 border border-secondary border-opacity-10">
+                            <h5 class="fs-6 fw-bold text-easy mb-3"><i class="bi bi-person-fill me-1"></i>Student A Selection</h5>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label for="deptSelectA" class="form-label fw-semibold text-secondary-custom fs-8">Filter Dept (Student A)</label>
+                                    <select id="deptSelectA" class="form-select bg-dark text-light border-secondary border-opacity-35 rounded-3 py-2 fs-7">
+                                        <option value="ALL">All Departments</option>
+                                        <option value="CSE">CSE</option>
+                                        <option value="IT">IT</option>
+                                        <option value="CCE">CCE</option>
+                                        <option value="AI ML">AI ML</option>
+                                        <option value="CYBER">CYBER</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label for="yearSelectA" class="form-label fw-semibold text-secondary-custom fs-8">Filter Year (Student A)</label>
+                                    <select id="yearSelectA" class="form-select bg-dark text-light border-secondary border-opacity-35 rounded-3 py-2 fs-7">
+                                        <option value="ALL">All Years</option>
+                                        <option value="4">4th Year</option>
+                                        <option value="3">3rd Year</option>
+                                        <option value="2">2nd Year</option>
+                                        <option value="1">1st Year</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="s1" class="form-label fw-semibold text-secondary-custom fs-7">Choose Student A</label>
+                                <select id="s1" class="form-select bg-dark text-light border-secondary border-opacity-35 rounded-3 py-2 fs-7" required>
+                                    <option value="">-- Select Student A --</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
 
-                <div class="col-md-5 mt-3">
-                    <label for="s1" class="form-label fw-semibold text-secondary-custom">Student A</label>
-                    <select id="s1" class="form-select bg-dark text-light border-secondary border-opacity-35 rounded-3 py-2" required>
-                        <option value="">-- Select Student --</option>
-                        <!-- Rendered dynamically -->
-                    </select>
-                </div>
-                
-                <div class="col-md-2 text-center mb-2 d-none d-md-block">
-                    <span class="fs-4 fw-extrabold text-secondary-custom">VS</span>
-                </div>
-                
-                <div class="col-md-5 mt-3">
-                    <label for="s2" class="form-label fw-semibold text-secondary-custom">Student B</label>
-                    <select id="s2" class="form-select bg-dark text-light border-secondary border-opacity-35 rounded-3 py-2" required>
-                        <option value="">-- Select Student --</option>
-                        <!-- Rendered dynamically -->
-                    </select>
-                </div>
-                
-                <div class="col-12 text-center mt-4">
-                    <button type="submit" class="btn btn-easy text-dark fw-bold rounded-pill px-5 py-2">
-                        Compare Students <i class="bi bi-bar-chart-fill ms-1"></i>
-                    </button>
+                    <!-- VS Divider -->
+                    <div class="col-lg-2 col-md-12 text-center my-2">
+                        <span class="fs-4 fw-extrabold text-secondary-custom d-block">VS</span>
+                    </div>
+
+                    <!-- Student B Column -->
+                    <div class="col-lg-5 col-md-6">
+                        <div class="p-3 bg-dark bg-opacity-10 rounded-3 border border-secondary border-opacity-10">
+                            <h5 class="fs-6 fw-bold text-danger mb-3"><i class="bi bi-person-fill me-1"></i>Student B Selection</h5>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <label for="deptSelectB" class="form-label fw-semibold text-secondary-custom fs-8">Filter Dept (Student B)</label>
+                                    <select id="deptSelectB" class="form-select bg-dark text-light border-secondary border-opacity-35 rounded-3 py-2 fs-7">
+                                        <option value="ALL">All Departments</option>
+                                        <option value="CSE">CSE</option>
+                                        <option value="IT">IT</option>
+                                        <option value="CCE">CCE</option>
+                                        <option value="AI ML">AI ML</option>
+                                        <option value="CYBER">CYBER</option>
+                                    </select>
+                                </div>
+                                <div class="col-6">
+                                    <label for="yearSelectB" class="form-label fw-semibold text-secondary-custom fs-8">Filter Year (Student B)</label>
+                                    <select id="yearSelectB" class="form-select bg-dark text-light border-secondary border-opacity-35 rounded-3 py-2 fs-7">
+                                        <option value="ALL">All Years</option>
+                                        <option value="4">4th Year</option>
+                                        <option value="3">3rd Year</option>
+                                        <option value="2">2nd Year</option>
+                                        <option value="1">1st Year</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="s2" class="form-label fw-semibold text-secondary-custom fs-7">Choose Student B</label>
+                                <select id="s2" class="form-select bg-dark text-light border-secondary border-opacity-35 rounded-3 py-2 fs-7" required>
+                                    <option value="">-- Select Student B --</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="col-12 text-center mt-3">
+                        <button type="submit" class="btn btn-easy text-dark fw-bold rounded-pill px-5 py-2 fs-6 shadow-sm">
+                            Compare Students <i class="bi bi-bar-chart-fill ms-1"></i>
+                        </button>
+                    </div>
                 </div>
             </form>
         </div>
@@ -171,15 +207,15 @@
                 </div>
             </div>
 
-            <!-- Radar Chart (Right) -->
+            <!-- Bar Chart (Right) -->
             <div class="col-lg-5">
                 <div class="card-glass p-4 h-100 d-flex flex-column justify-content-between">
-                    <h3 class="fs-5 mb-4 text-center"><i class="bi bi-compass-fill text-easy me-2"></i>Visual Comparison</h3>
-                    <div class="chart-container-radar flex-grow-1 d-flex align-items-center justify-content-center" style="position: relative; height: 350px; width: 100%;">
+                    <h3 class="fs-5 mb-4 text-center"><i class="bi bi-bar-chart-line-fill text-easy me-2"></i>Visual Comparison Chart</h3>
+                    <div class="chart-container-bar flex-grow-1 d-flex align-items-center justify-content-center" style="position: relative; height: 350px; width: 100%;">
                         <canvas id="compareChart"></canvas>
                     </div>
                     <div class="fs-8 text-secondary-custom text-center mt-3">
-                        <i class="bi bi-info-circle me-1"></i> Contest Rating is scaled (value / 10) for overlay proportions.
+                        <i class="bi bi-info-circle me-1"></i> Contest Rating is scaled (Rating / 10) for proportional bar height.
                     </div>
                 </div>
             </div>
@@ -203,8 +239,11 @@
             const student = studentData ? JSON.parse(studentData) : null;
             const studentId = student ? student.id : '';
             
-            const deptSelect = document.getElementById("deptSelect");
-            const yearSelect = document.getElementById("yearSelect");
+            const deptSelectA = document.getElementById("deptSelectA");
+            const yearSelectA = document.getElementById("yearSelectA");
+            const deptSelectB = document.getElementById("deptSelectB");
+            const yearSelectB = document.getElementById("yearSelectB");
+            
             const s1Select = document.getElementById("s1");
             const s2Select = document.getElementById("s2");
             const form = document.getElementById("compareForm");
@@ -213,42 +252,50 @@
             
             let compareChartInstance = null;
             
-            // Set initial defaults
+            // Set initial defaults from logged-in student
             if (student) {
-                deptSelect.value = student.department;
-                yearSelect.value = student.academic_year;
+                if (deptSelectA) deptSelectA.value = student.department;
+                if (yearSelectA) yearSelectA.value = student.academic_year;
+                if (deptSelectB) deptSelectB.value = student.department;
+                if (yearSelectB) yearSelectB.value = student.academic_year;
             }
             
             async function updateStudentDropdowns() {
-                const dept = deptSelect.value;
-                const year = yearSelect.value;
+                const deptA = deptSelectA ? deptSelectA.value : 'ALL';
+                const yearA = yearSelectA ? yearSelectA.value : 'ALL';
+                const deptB = deptSelectB ? deptSelectB.value : 'ALL';
+                const yearB = yearSelectB ? yearSelectB.value : 'ALL';
                 
                 // Keep selected values if any
                 const selectedS1 = s1Select.value;
                 const selectedS2 = s2Select.value;
                 
                 try {
-                    const url = `${API_BASE_URL}/api/compare?student_id=${studentId}&dept=${dept}&year=${year}&s1=${selectedS1}&s2=${selectedS2}`;
+                    const url = `${API_BASE_URL}/api/compare?student_id=${studentId}&dept_a=${deptA}&year_a=${yearA}&dept_b=${deptB}&year_b=${yearB}&s1=${selectedS1}&s2=${selectedS2}`;
                     const response = await fetch(url);
                     const data = await response.json();
                     
                     if (response.ok && data.status === "success") {
-                        // Populate select options
-                        s1Select.innerHTML = '<option value="">-- Select Student --</option>';
-                        s2Select.innerHTML = '<option value="">-- Select Student --</option>';
+                        // Populate Student A select options
+                        s1Select.innerHTML = '<option value="">-- Select Student A --</option>';
+                        const listA = data.students_a || data.all_students || [];
+                        listA.forEach(st => {
+                            const option = document.createElement("option");
+                            option.value = st.id;
+                            option.textContent = `${st.name} (${st.leetcode_username}) - ${st.department}`;
+                            if (selectedS1 == st.id) option.selected = true;
+                            s1Select.appendChild(option);
+                        });
                         
-                        data.all_students.forEach(st => {
-                            const option1 = document.createElement("option");
-                            option1.value = st.id;
-                            option1.textContent = `${st.name} (${st.leetcode_username})`;
-                            if (selectedS1 == st.id) option1.selected = true;
-                            s1Select.appendChild(option1);
-                            
-                            const option2 = document.createElement("option");
-                            option2.value = st.id;
-                            option2.textContent = `${st.name} (${st.leetcode_username})`;
-                            if (selectedS2 == st.id) option2.selected = true;
-                            s2Select.appendChild(option2);
+                        // Populate Student B select options
+                        s2Select.innerHTML = '<option value="">-- Select Student B --</option>';
+                        const listB = data.students_b || data.all_students || [];
+                        listB.forEach(st => {
+                            const option = document.createElement("option");
+                            option.value = st.id;
+                            option.textContent = `${st.name} (${st.leetcode_username}) - ${st.department}`;
+                            if (selectedS2 == st.id) option.selected = true;
+                            s2Select.appendChild(option);
                         });
                     }
                 } catch (err) {
@@ -256,8 +303,10 @@
                 }
             }
             
-            deptSelect.addEventListener("change", updateStudentDropdowns);
-            yearSelect.addEventListener("change", updateStudentDropdowns);
+            if (deptSelectA) deptSelectA.addEventListener("change", updateStudentDropdowns);
+            if (yearSelectA) yearSelectA.addEventListener("change", updateStudentDropdowns);
+            if (deptSelectB) deptSelectB.addEventListener("change", updateStudentDropdowns);
+            if (yearSelectB) yearSelectB.addEventListener("change", updateStudentDropdowns);
             
             form.addEventListener("submit", async (e) => {
                 e.preventDefault();
@@ -266,6 +315,12 @@
                 
                 const s1 = s1Select.value;
                 const s2 = s2Select.value;
+                
+                if (!s1 || !s2) {
+                    loader.style.display = "none";
+                    alert("Please select both Student A and Student B to compare.");
+                    return;
+                }
                 
                 try {
                     const response = await fetch(`${API_BASE_URL}/api/compare?s1=${s1}&s2=${s2}`);
@@ -278,15 +333,15 @@
                         const stud1 = data.s1;
                         const stud2 = data.s2;
                         
-                        // Populate Side-by-Side Analysis
+                        // Populate Side-by-Side Analysis Table
                         document.getElementById("s1HeaderName").textContent = stud1.name;
                         document.getElementById("s2HeaderName").textContent = stud2.name;
                         
                         document.getElementById("s1Avatar").src = stud1.avatar_url || 'https://assets.leetcode.com/users/default_avatar.png';
-                        document.getElementById("s1Username").textContent = `@${stud1.leetcode_username}`;
+                        document.getElementById("s1Username").textContent = `@${stud1.leetcode_username} (${stud1.department})`;
                         
                         document.getElementById("s2Avatar").src = stud2.avatar_url || 'https://assets.leetcode.com/users/default_avatar.png';
-                        document.getElementById("s2Username").textContent = `@${stud2.leetcode_username}`;
+                        document.getElementById("s2Username").textContent = `@${stud2.leetcode_username} (${stud2.department})`;
                         
                         document.getElementById("s1TotalSolved").textContent = stud1.total_solved;
                         document.getElementById("s2TotalSolved").textContent = stud2.total_solved;
@@ -312,7 +367,7 @@
                         document.getElementById("s1ContestRating").textContent = stud1.contest_rating > 0 ? Math.round(stud1.contest_rating) : '-';
                         document.getElementById("s2ContestRating").textContent = stud2.contest_rating > 0 ? Math.round(stud2.contest_rating) : '-';
                         
-                        // Render Radar Chart
+                        // Render Grouped Bar Chart
                         const ctx = document.getElementById('compareChart').getContext('2d');
                         
                         const stats1 = [
@@ -320,7 +375,6 @@
                             stud1.easy_solved,
                             stud1.medium_solved,
                             stud1.hard_solved,
-                            stud1.acceptance_rate,
                             stud1.current_streak,
                             Math.floor(stud1.contest_rating / 10)
                         ];
@@ -330,7 +384,6 @@
                             stud2.easy_solved,
                             stud2.medium_solved,
                             stud2.hard_solved,
-                            stud2.acceptance_rate,
                             stud2.current_streak,
                             Math.floor(stud2.contest_rating / 10)
                         ];
@@ -340,67 +393,87 @@
                         }
                         
                         compareChartInstance = new Chart(ctx, {
-                            type: 'radar',
+                            type: 'bar',
                             data: {
-                                labels: ['Total Solved', 'Easy', 'Medium', 'Hard', 'Acceptance %', 'Streak', 'Rating / 10'],
+                                labels: ['Total Solved', 'Easy', 'Medium', 'Hard', 'Streak', 'Rating / 10'],
                                 datasets: [
                                     {
                                         label: stud1.name,
                                         data: stats1,
-                                        backgroundColor: 'rgba(0, 184, 169, 0.2)',
+                                        backgroundColor: 'rgba(0, 184, 169, 0.85)',
                                         borderColor: '#00b8a9',
-                                        pointBackgroundColor: '#00b8a9',
-                                        pointBorderColor: '#fff',
-                                        pointHoverBackgroundColor: '#fff',
-                                        pointHoverBorderColor: '#00b8a9'
+                                        borderWidth: 1.5,
+                                        borderRadius: 6,
+                                        borderSkipped: false
                                     },
                                     {
                                         label: stud2.name,
                                         data: stats2,
-                                        backgroundColor: 'rgba(255, 46, 99, 0.2)',
+                                        backgroundColor: 'rgba(255, 46, 99, 0.85)',
                                         borderColor: '#ff2e63',
-                                        pointBackgroundColor: '#ff2e63',
-                                        pointBorderColor: '#fff',
-                                        pointHoverBackgroundColor: '#fff',
-                                        pointHoverBorderColor: '#ff2e63'
+                                        borderWidth: 1.5,
+                                        borderRadius: 6,
+                                        borderSkipped: false
                                     }
                                 ]
                             },
                             options: {
                                 responsive: true,
                                 maintainAspectRatio: false,
+                                plugins: {
+                                    legend: {
+                                        position: 'top',
+                                        labels: {
+                                            font: {
+                                                family: 'Outfit',
+                                                size: 12,
+                                                weight: '700'
+                                            },
+                                            color: '#1e293b',
+                                            usePointStyle: true,
+                                            padding: 15
+                                        }
+                                    },
+                                    tooltip: {
+                                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                                        titleFont: {
+                                            family: 'Outfit',
+                                            size: 13,
+                                            weight: '700'
+                                        },
+                                        bodyFont: {
+                                            family: 'Inter',
+                                            size: 12
+                                        },
+                                        padding: 12,
+                                        cornerRadius: 8
+                                    }
+                                },
                                 scales: {
-                                    r: {
-                                        angleLines: {
-                                            color: 'rgba(0,0,0,0.1)'
-                                        },
+                                    x: {
                                         grid: {
-                                            color: 'rgba(0,0,0,0.1)'
+                                            display: false
                                         },
-                                        pointLabels: {
+                                        ticks: {
                                             font: {
                                                 family: 'Outfit',
                                                 size: 11,
                                                 weight: '600'
                                             },
                                             color: '#64748b'
+                                        }
+                                    },
+                                    y: {
+                                        beginAtZero: true,
+                                        grid: {
+                                            color: 'rgba(0, 0, 0, 0.05)'
                                         },
                                         ticks: {
-                                            backdropColor: 'transparent',
-                                            color: '#64748b'
-                                        }
-                                    }
-                                },
-                                plugins: {
-                                    legend: {
-                                        position: 'bottom',
-                                        labels: {
                                             font: {
-                                                family: 'Outfit',
-                                                size: 12,
-                                                weight: '600'
+                                                family: 'Inter',
+                                                size: 11
                                             },
-                                            color: '#1e293b'
+                                            color: '#64748b'
                                         }
                                     }
                                 }
