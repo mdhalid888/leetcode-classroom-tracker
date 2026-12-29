@@ -120,7 +120,7 @@ def flex_find_columns(df):
 
     return name_idx, reg_idx, lc_idx
 
-def seed_classmates(replace=False):
+def seed_classmates(replace=False, target_filename=None):
     modified_student_ids = []
     with app.app_context():
         if replace:
@@ -145,15 +145,25 @@ def seed_classmates(replace=False):
             print("Uploads folder not found.")
             return []
             
-        files = os.listdir(uploads_dir)
-        xlsx_files = [f for f in files if f.endswith('.xlsx') and not f.startswith('~$') and not f.startswith('temp_')]
+        supported_exts = ('.xlsx', '.xls', '.csv')
+        if target_filename:
+            target_path = os.path.join(uploads_dir, target_filename)
+            roster_files = [target_filename] if os.path.exists(target_path) and target_filename.lower().endswith(supported_exts) else []
+        else:
+            files = os.listdir(uploads_dir)
+            roster_files = [f for f in files if f.lower().endswith(supported_exts) and not f.startswith('~$') and not f.startswith('temp_')]
         
-        if not xlsx_files:
-            print("No Excel files found in uploads/ folder.")
+        if not roster_files:
+            print("No supported Excel/CSV files found in uploads/ folder.")
             return []
+
+        # Preload existing students once (avoids slow per-row queries against remote Postgres)
+        all_existing = Student.query.all()
+        existing_by_reg = {s.register_number: s for s in all_existing if s.register_number}
+        existing_by_user = {s.leetcode_username: s for s in all_existing if s.leetcode_username}
             
         total_added = 0
-        for f in xlsx_files:
+        for f in roster_files:
             file_path = os.path.join(uploads_dir, f)
             temp_path = os.path.join(uploads_dir, f"temp_{f}")
             
@@ -162,17 +172,20 @@ def seed_classmates(replace=False):
             print(f"Processing class file: {f} (Parsed Dept: {dept_from_filename}, Year: {year_from_filename})...")
             try:
                 shutil.copy2(file_path, temp_path)
-                df = pd.read_excel(temp_path)
+                if f.lower().endswith('.csv'):
+                    df = pd.read_csv(temp_path)
+                else:
+                    df = pd.read_excel(temp_path)
                 if os.path.exists(temp_path):
                     os.remove(temp_path)
             except Exception as e:
-                print(f"Error copying/reading Excel {f}: {e}")
+                print(f"Error copying/reading roster file {f}: {e}")
                 if os.path.exists(temp_path):
                     try:
                         os.remove(temp_path)
                     except:
                         pass
-                continue
+                raise RuntimeError(f"Could not read '{f}': {e}")
                 
             name_idx, reg_idx, username_idx = flex_find_columns(df)
             
@@ -182,13 +195,15 @@ def seed_classmates(replace=False):
                 
             added_count = 0
             updated_count = 0
+            touched_students = []
+            seen_students = set()
             for index, row in df.iterrows():
                 try:
                     name = str(row.iloc[name_idx]).strip() if name_idx < len(row) else ""
                     reg_no = str(row.iloc[reg_idx]).strip() if reg_idx < len(row) else ""
                     raw_user = row.iloc[username_idx] if username_idx < len(row) else ""
                     username = clean_leetcode_username(raw_user)
-                except Exception as e:
+                except Exception:
                     continue
                 
                 if not name or not reg_no or not username or name.lower() == 'nan' or reg_no.lower() == 'nan':
@@ -207,12 +222,18 @@ def seed_classmates(replace=False):
                     if not year or year == 0:
                         year = parsed_year
                 
-                existing = Student.query.filter(
-                    (Student.register_number == reg_no) |
-                    (Student.leetcode_username == username)
-                ).first()
+                existing = existing_by_reg.get(reg_no) or existing_by_user.get(username)
                 
                 if existing:
+                    # Keep lookup dicts consistent if reg_no or username changed
+                    if existing.register_number != reg_no and reg_no in existing_by_reg and existing_by_reg[reg_no] is not existing:
+                        continue
+                    if existing.leetcode_username != username and username in existing_by_user and existing_by_user[username] is not existing:
+                        continue
+
+                    existing_by_reg.pop(existing.register_number, None)
+                    existing_by_user.pop(existing.leetcode_username, None)
+
                     existing.name = name
                     existing.register_number = reg_no
                     existing.leetcode_username = username
@@ -221,8 +242,13 @@ def seed_classmates(replace=False):
                     if year and year != 0:
                         existing.academic_year = year
                     existing.is_active = True
-                    updated_count += 1
-                    modified_student_ids.append(existing.id)
+
+                    existing_by_reg[reg_no] = existing
+                    existing_by_user[username] = existing
+                    if existing not in seen_students:
+                        updated_count += 1
+                        touched_students.append(existing)
+                        seen_students.add(existing)
                 else:
                     student = Student(
                         name=name,
@@ -233,16 +259,23 @@ def seed_classmates(replace=False):
                         is_active=True
                     )
                     db.session.add(student)
-                    db.session.flush() # get generated ID
+                    existing_by_reg[reg_no] = student
+                    existing_by_user[username] = student
                     added_count += 1
-                    modified_student_ids.append(student.id)
+                    touched_students.append(student)
+                    seen_students.add(student)
                     
+            touched_regs = [st.register_number for st in touched_students if st.register_number]
             db.session.commit()
+            if touched_regs:
+                modified_student_ids.extend(
+                    sid for (sid,) in db.session.query(Student.id).filter(Student.register_number.in_(touched_regs)).all()
+                )
             print(f"Loaded from {f} -> Added: {added_count}, Updated: {updated_count} (Class: {dept or 'IT'}_{year or 4}).")
             total_added += added_count
             
         print(f"Database sync complete. Total students modified: {len(modified_student_ids)}.")
-        return modified_student_ids
+        return list(dict.fromkeys(modified_student_ids))
 
 if __name__ == '__main__':
     seed_classmates()

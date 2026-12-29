@@ -1706,7 +1706,9 @@ def api_admin_dashboard():
                 'size': f"{count} Students"
             })
             
-    curr_status = update_status()
+    curr_status = update_status.copy()
+    if curr_status.get("last_run"):
+        curr_status["last_run"] = curr_status["last_run"].strftime("%B %d, %I:%M %p")
     
     return jsonify({
         'status': 'success',
@@ -1749,14 +1751,14 @@ def api_admin_upload_file():
         
         from seed_db import seed_classmates
         try:
-            modified_ids = seed_classmates(replace=replace_db)
+            modified_ids = seed_classmates(replace=replace_db, target_filename=filename)
             
             # Non-blocking fast background thread for profile sync (avoids HTTP timeouts)
             if modified_ids:
                 def async_profile_sync(ids):
                     from scheduler import update_students_parallel
                     try:
-                        update_students_parallel(ids, app, max_workers=10)
+                        update_students_parallel(ids, app, max_workers=5)
                     except Exception as ex:
                         print(f"Background upload profile sync error: {ex}")
                         
@@ -1765,6 +1767,7 @@ def api_admin_upload_file():
             
             return jsonify({'status': 'success', 'message': f"File '{filename}' uploaded successfully! {len(modified_ids or [])} students saved to database and profiles are syncing."})
         except Exception as e:
+            db.session.rollback()
             return jsonify({'status': 'error', 'message': f"Error parsing uploaded Excel roster: {e}"}), 500
             
     return jsonify({'status': 'error', 'message': 'Unsupported file format. Only Excel (.xlsx, .xls) and CSV (.csv) files are supported.'}), 400
@@ -1842,9 +1845,12 @@ def api_admin_trigger_update():
 def api_admin_update_status():
     if not verify_admin_auth():
         return jsonify({'status': 'error', 'message': 'Unauthorized admin access.'}), 401
+    curr_status = update_status.copy()
+    if curr_status.get("last_run"):
+        curr_status["last_run"] = curr_status["last_run"].strftime("%B %d, %I:%M %p")
     return jsonify({
         'status': 'success',
-        'update_status': update_status()
+        'update_status': curr_status
     })
 
 @app.route('/api/admin/students', methods=['GET'])
